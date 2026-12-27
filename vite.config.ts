@@ -66,5 +66,6 @@ export default defineConfig(({ mode }) => ({
       },
     }),
   ],
-  test: { include: ['tests/**/*.test.ts'] },
+  // several tests play minutes of the game, which takes a shared CI machine over the default 5 s
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
 }));
