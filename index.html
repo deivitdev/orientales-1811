@@ -56,11 +56,12 @@ button:disabled{opacity:.45;cursor:default}
 #msg{align-self:center;background:#16211cf0;border-radius:4px;padding:8px 16px;max-width:min(560px,92vw);text-align:center;opacity:0;transition:opacity .25s;margin-top:auto;margin-bottom:10px}
 #msg.on{opacity:1}#msg.bad{background:var(--red)}
 #bar{display:flex;gap:6px 14px;align-items:flex-end;flex-wrap:wrap;background:linear-gradient(#22332b,#141d18);border-top:2px solid var(--line);padding:8px 12px max(8px,env(safe-area-inset-bottom,0px))}
-#team,#acts{display:flex;gap:6px}
-#team button{padding:0;width:74px;position:relative;background:#33483d;overflow:hidden;line-height:1}
-#team canvas{display:block;width:100%;height:62px}
-#team span{display:block;font-size:13px;padding:3px 2px 5px;background:#141d18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#team i{display:flex;gap:2px;position:absolute;left:4px;right:4px;top:4px}#team i u{flex:0 1 7px;height:7px;background:var(--red);border:1px solid #0006}#team i u.no{background:#0008}
+#acts{display:flex;gap:6px}
+/* portraits float over the map; the gaps between them still reach the map */
+#team{display:flex;gap:6px;align-self:flex-start;margin:0 10px 8px;position:relative;z-index:1}
+#team button{padding:0;width:48px;height:48px;min-height:0;position:relative;background:#16211ce8;overflow:hidden;line-height:1;display:grid;place-items:center;box-shadow:0 1px 5px #0008}
+#team canvas{display:block;width:100%;height:100%}#team svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#team i{display:flex;gap:1px;position:absolute;left:0;right:0;bottom:0;padding:2px;background:#16211c}#team i u{flex:1;height:5px;background:var(--red);border:1px solid #0006}#team i u.no{background:#0008}
 #team button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 #acts{flex-wrap:wrap;flex:1}
 #acts button{display:grid;grid-template-columns:28px auto;gap:0 8px;align-items:center;text-align:start;font-size:15px;line-height:1.15;min-height:52px;padding:5px 10px}
@@ -85,20 +86,20 @@ button:disabled{opacity:.45;cursor:default}
 #acts,#extra{align-items:stretch}#extra{display:flex;gap:6px}#acts button,#extra button{position:relative}
 #extra button{display:grid;grid-template-columns:28px auto;gap:0 8px;align-items:center;text-align:start;font-size:15px;line-height:1.15;min-height:52px;padding:5px 10px}#extra svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#extra small{font-size:13px;color:var(--dim)}
 #sys svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#sys [data-s=more],.sm,.cnt{display:none}
-@media(max-width:1420px){#acts{order:3;flex:1 0 100%}#extra{flex:1;justify-content:flex-end}}
 /* phones, upright or sideways: icon buttons on top, one compact action row below */
 @media(max-width:700px),(max-height:500px){
  #top{padding:8px;gap:6px}#goals{font-size:15px;padding:4px 10px;max-width:min(66vw,300px);max-height:62vh;overflow:auto;touch-action:pan-y}#goals summary{font-size:18px;line-height:34px;white-space:nowrap}
  #sys{gap:5px;max-width:200px}#sys button{width:44px;min-height:44px;padding:0;display:grid;place-items:center}#sys svg{display:block}#sys span{display:none}#sys [data-s=more]{display:grid}
  #sys .x{display:none}#sys.open .x{display:grid;grid-template-columns:24px auto;gap:6px;width:calc(50% - 3px);place-items:center start;padding:0 6px;font-size:14px;background:#16211c}#sys .x{order:2}#goals{flex:none}#sys.open .x span{display:block}
  #bar{gap:6px;padding:6px 8px max(6px,env(safe-area-inset-bottom,0px))}#bar .lg,#acts small,#acts br,#extra small,#extra br{display:none}.sm{display:block}
- #acts{order:3;flex:1 0 100%;flex-wrap:nowrap;gap:5px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
- #acts button,#extra button{display:flex;flex-direction:column;justify-content:center;gap:2px;flex:1 1 0;min-width:58px;min-height:52px;padding:4px 2px;font-size:13px;text-align:center}#acts svg,#extra svg{width:24px;height:24px}
+ #bar{flex-wrap:nowrap}#acts{flex:1 1 auto;min-width:0;flex-wrap:nowrap;gap:5px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+ #acts button,#extra button{display:flex;flex-direction:column;justify-content:center;gap:2px;flex:1 1 0;min-width:50px;min-height:52px;padding:4px 1px;font-size:13px;text-align:center}#acts svg,#extra svg{width:24px;height:24px}
  .cnt{display:block;position:absolute;right:4px;top:2px;font-size:13px;font-weight:700;color:#ffd27a}
- #team{flex:none}#team button{width:52px}#team canvas{height:48px}#extra{flex:1;justify-content:flex-end}#extra button{flex:0 1 70px;min-width:50px}#team{gap:5px}#extra{gap:5px}
+ #team{gap:5px;margin:0 8px 6px}#rot{width:46px;height:46px;top:-53px;right:8px}#rot svg{width:40px;height:40px}#team button{width:44px;height:44px}#extra{flex:0 0 auto}#extra button{flex:none;width:58px}
  .kb,#mini{display:none}#inv{align-self:center;margin:0 8px 6px}#plan{margin-bottom:6px;padding:5px;gap:4px}#plan button{padding:3px 8px;font-size:14px}#msg{margin-bottom:6px;padding:6px 12px;font-size:16px;line-height:1.25}
 }
-@media(max-height:500px){#tut{display:flex;gap:12px;align-items:center;width:min(640px,calc(100vw - 16px));font-size:16px;padding:6px 10px}#tut p{margin:0;flex:1}#tut div{flex:none}#aim{position:fixed;top:8px;left:50%;transform:translateX(-50%);margin:0;padding:0 1px 0 12px}#bar{flex-wrap:nowrap;align-items:center}#acts{order:0;flex:1 1 auto}#extra{flex:none}#extra button{flex:0 0 66px}#team button{width:44px;min-height:46px}#team canvas{height:46px}#team span{display:none}#acts button,#extra button{min-height:46px;gap:0}#sys.open{max-width:380px}#sys.open .x{width:calc(33.3% - 4px)}#sys{max-width:260px;flex-wrap:wrap}#inv p{margin-bottom:5px}#slots{margin:5px 0;grid-template-columns:repeat(6,42px)}#slots button,#slots span{height:42px}}
+@media(max-width:380px){#acts button,#extra button{font-size:12px}}
+@media(max-height:500px){#tut{display:flex;gap:12px;align-items:center;width:min(640px,calc(100vw - 16px));font-size:16px;padding:6px 10px}#tut p{margin:0;flex:1}#tut div{flex:none}#aim{position:fixed;top:8px;left:50%;transform:translateX(-50%);margin:0;padding:0 1px 0 12px}#bar{align-items:center}#extra button{width:76px}#inv{align-self:flex-end;margin:0 8px -44px}#acts button,#extra button{min-height:46px;gap:0}#sys.open{max-width:380px}#sys.open .x{width:calc(33.3% - 4px)}#sys{max-width:260px;flex-wrap:wrap}#inv p{margin-bottom:5px}#slots{margin:5px 0;grid-template-columns:repeat(6,42px)}#slots button,#slots span{height:42px}}
 </style>
 <div id="hud" hidden>
   <div id="top">
@@ -110,7 +111,8 @@ button:disabled{opacity:.45;cursor:default}
   <section id="inv" hidden></section>
   <section id="aim" hidden></section>
   <section id="plan" hidden></section>
-  <div id="bar"><div id="team"></div><div id="acts"></div><div id="extra"></div><button id="rot" data-s="rot"><svg viewBox="0 0 44 44"><path class="ring" d="M35 15a15 15 0 1 1-6-7M36 5v10H26"/><g id="needle"><path d="M22 12l5 11H17z" fill="#d63a2e" stroke="none"/><path d="M22 33l5-10H17z" fill="#e8e0cc" stroke="none"/></g></svg></button><canvas id="mini" width="336" height="176"></canvas></div>
+  <div id="team"></div>
+  <div id="bar"><div id="acts"></div><div id="extra"></div><button id="rot" data-s="rot"><svg viewBox="0 0 44 44"><path class="ring" d="M35 15a15 15 0 1 1-6-7M36 5v10H26"/><g id="needle"><path d="M22 12l5 11H17z" fill="#d63a2e" stroke="none"/><path d="M22 33l5-10H17z" fill="#e8e0cc" stroke="none"/></g></svg></button><canvas id="mini" width="336" height="176"></canvas></div>
 </div>
 
 <style>
@@ -1236,12 +1238,12 @@ function hud(){const heroes=G.units.filter(u=>!u.npc),u=sel.length===1?unit(sel[
  {const e=$('plan'),us=heroes.filter(h=>h.plan?.length);e.hidden=!planning&&!us.length;e.innerHTML=e.hidden?'':`<span>${us.length?'':tr(['Time is stopped. Choose a hero and give orders','El tiempo está detenido. Elegí un héroe y dale órdenes'])}</span>`+us.map(h=>`<button data-p="${h.id}">${HERO[h.k].n}<small>${h.plan.map(planText).join(', ')}</small></button>`).join('')+(us.length?`<button class="go" data-p="all">${tr(['Run together','Ejecutar juntos'])} <span class="kb">(Enter)</span></button><button data-p="clear">${tr(['Clear','Borrar'])}</button>`:'')+(planning?`<button data-p="exit">${tr(['Close','Cerrar'])}</button>`:'')}
  $('sys').innerHTML=[['plan',['Plan','Planear'],planning],['pause',paused?UI.resume:UI.pause,paused],['hl',['Highlight','Resaltar'],highlight],['cones',UI.cones,conesAll],['save',UI.save],['load',UI.load],['music',['Music','Música'],music],['sound',UI.sound,!mute],['menu',UI.menu]]
  .concat([['more',['More','Más'],moreOpen]]).map(b=>`<button data-s="${b[0]}" class="${['plan','pause','hl','more'].includes(b[0])?'':'x'}" aria-label="${tr(b[1])}" ${b[2]===undefined?'':`aria-pressed="${b[2]}"`}><svg viewBox="0 0 24 24"><path d="${b[0]==='pause'&&paused?'M7 4l12 8-12 8z':SYSI[b[0]]}"/></svg><span>${tr(b[1])}</span></button>`).join('');$('sys').className=moreOpen?'open':'';
- $('team').innerHTML=heroes.map(h=>`<button data-u="${h.id}" aria-pressed="${sel.includes(h.id)}" aria-label="${HERO[h.k].n}, ${h.hp}/${rule().hp}"><canvas width="148" height="124"></canvas><i>${Array.from({length:rule().hp},(_,q)=>`<u class="${q<h.hp?'':'no'}"></u>`).join('')}</i><span>${HERO[h.k].n}</span></button>`).join('');
- $('team').querySelectorAll('canvas').forEach((e,q)=>{const c=e.getContext('2d'),g=c.createLinearGradient(0,0,0,124);g.addColorStop(0,'#d98a5e');g.addColorStop(1,'#6d4456');c.fillStyle=g;c.fillRect(0,0,148,124);c.translate(76,232);c.scale(4.7,4.7);figure(c,heroes[q].k,false,0,0,1)});
+ $('team').innerHTML=heroes.map(h=>`<button data-u="${h.id}" aria-pressed="${sel.includes(h.id)}" aria-label="${HERO[h.k].n}, ${h.hp}/${rule().hp}"><canvas width="132" height="132"></canvas><i>${Array.from({length:rule().hp},(_,q)=>`<u class="${q<h.hp?'':'no'}"></u>`).join('')}</i></button>`).join('')+(heroes.length>1?`<button data-a="all" aria-label="${tr(UI.all)}" aria-pressed="${sel.length===heroes.length}"><svg viewBox="0 0 28 28"><path d="M9 10a3 3 0 1 0 .1 0M19 10a3 3 0 1 0 .1 0M3 24c0-6 11-6 11 0M14 24c0-6 11-6 11 0"/></svg></button>`:'');
+ $('team').querySelectorAll('canvas').forEach((e,q)=>{const c=e.getContext('2d'),g=c.createLinearGradient(0,0,0,132);g.addColorStop(0,'#d98a5e');g.addColorStop(1,'#6d4456');c.fillStyle=g;c.fillRect(0,0,132,132);c.translate(64,232);c.scale(4.9,4.9);figure(c,heroes[q].k,false,0,0,1)});
  invHtml(u);const low=sel.some(i=>unit(i)?.low),bag=u?Object.values(u.inv).reduce((a,b)=>a+b,0):0;
  const keepX=$('acts').scrollLeft,btn=(k,ic,name,hot,cnt,attr='')=>`<button data-a="${k}" ${attr}><svg viewBox="0 0 28 28"><path d="${ic}"/></svg>${cnt!=null&&cnt!==''?`<b class="cnt">${cnt}</b>`:''}<span class="lg">${tr(name)}${cnt!=null&&cnt!==''?' × '+cnt:''}<br><small>${hot}</small></span><span class="sm">${tr(SHORT[k==='low'&&low?'up':k]||name)}</span></button>`;
  $('acts').innerHTML=(u?AB[u.k].map((k,i)=>{const b=blocked(u,k);return btn(k,ABI[k].ic,ABI[k].n,'QWE'[i],k in u.ammo?u.ammo[k]:null,`aria-pressed="${mode===k}" ${b?`disabled title="${tr(b)}"`:''}`)}).join('')+btn('loot',ABI.loot.ic,ABI.loot.n,'R',null,`aria-pressed="${mode==='loot'}" ${u.carry||u.in?'disabled':''}`):'')+btn('low',low?'M14 25V8M7 14l7-7 7 7':'M3 21h22M6 16h10a3 3 0 1 0 0-1',low?UI.up:UI.low,'C',null,`aria-pressed="${low}"`);
- $('extra').innerHTML=(u?btn('inv','M6 11c0-2 2-3 8-3s8 1 8 3v13H6zM10 8c0-5 8-5 8 0M6 15h16M14 14v4',['Inventory','Inventario'],'I',bag||null,`aria-expanded="${invOpen}"`):'')+(heroes.length>1?btn('all','M9 10a3 3 0 1 0 .1 0M19 10a3 3 0 1 0 .1 0M3 24c0-6 11-6 11 0M14 24c0-6 11-6 11 0',UI.all,'A',null):'');$('acts').scrollLeft=keepX;tutHtml()}
+ $('extra').innerHTML=(u?btn('inv','M6 11c0-2 2-3 8-3s8 1 8 3v13H6zM10 8c0-5 8-5 8 0M6 15h16M14 14v4',['Inventory','Inventario'],'I',bag||null,`aria-expanded="${invOpen}"`):'');$('acts').scrollLeft=keepX;tutHtml()}
 function invHtml(u){const e=$('inv');e.hidden=!invOpen||!u||clearView();if(e.hidden)return;const ks=Object.keys(u.inv);if(!ks.includes(invSel))invSel=ks[0]||null;const I=invSel&&ITEMS[invSel];
  e.innerHTML=`<h2>${HERO[u.k].n}<button data-i="close">${tr(['Close','Cerrar'])}</button></h2><div id="slots">${Array.from({length:SLOTS},(_,q)=>{const k=ks[q];return k?`<button data-k="${k}" aria-pressed="${k===invSel}" aria-label="${itemName(k)}, ${u.inv[k]}"><svg viewBox="0 0 28 28" stroke="${ITEMS[k].c}"><path d="${ITEMS[k].ic}"/></svg><b>${u.inv[k]}</b></button>`:'<span></span>'}).join('')}</div>`+(I?`<p><b>${itemName(invSel)}.</b> ${tr(I.d)}${!I.own&&cantUse(u,invSel)?` <b>${tr(cantUse(u,invSel))}.</b>`:I.own&&!giveTo(u).some(v=>v.k===I.own)?` <b>${tr(['Bring him or her close to hand it over.','Acercalo a ese compañero para dárselo.'])}</b>`:''}</p><div class="row">${I.own?'':`<button class="go" data-i="use" ${cantUse(u,invSel)?'disabled':''}>${tr(invSel==='coin'?['Throw','Tirar']:invSel==='uniform'?['Put on','Ponerse']:['Use','Usar'])}</button>`}${invSel==='charque'&&G.dogs.length?`<button data-i="feed" ${u.in?'disabled':''}>${tr(['Throw to the dog','Tirar al perro'])}</button>`:''}${giveTo(u).map(v=>`<button data-g="${v.id}">${tr(['Give to ','Dar a '])+HERO[v.k].n}</button>`).join('')}<button data-i="drop">${tr(['Drop','Soltar'])}</button></div>`:`<p>${tr(['Empty. Search bags, crates and guards who are down.','Vacío. Registrá bolsas, cajones y guardias caídos.'])}</p>`)}
 function pick(id,add){const u=unit(id);if(!u||u.npc)return;if(sel.length===1&&sel[0]===id)center(u);sel=add?[...new Set([...sel,id])]:[id];mode=null}
