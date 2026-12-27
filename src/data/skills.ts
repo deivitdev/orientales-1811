@@ -18,7 +18,7 @@ export const AB: Record<HeroId, AbilityId[]>={g:['tie','bolas','grab'],n:['arrow
 export const ABI={
  tie:{n:['Tie up','Atar'],r:.95,t:'foe',d:.8,ic:'M6 18c0-8 16-8 16 0s-16 8-16 0M14 12V4M10 24l-4 2M18 24l4 2'},
  bolas:{n:['Bolas','Boleadoras'],r:6,t:'foe',d:.35,ic:'M14 13 6 6M14 13l9-6M14 13v9M6 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M23 7m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 24m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0'},
- grab:{n:['Carry / drop','Cargar / soltar'],r:1,t:'body',d:.4,ic:'M4 20h20M6 15h11a3 3 0 1 0 0-1M14 11V3M10 7l4-4 4 4'},
+ grab:{n:['Carry','Cargar'],r:1,t:'body',d:.4,ic:'M4 20h20M6 15h11a3 3 0 1 0 0-1M14 11V3M10 7l4-4 4 4'},
  arrow:{n:['Arrow','Flecha'],r:8,t:'foe',d:.6,ic:'M5 23 23 5M23 5h-7M23 5v7M5 23l1-6M5 23l6-1'},
  call:{n:['Bird call','Canto de ave'],t:null,ic:'M5 17c4 4 12 3 13-4l5-3-5-1c-1-5-8-5-8 1zM10 21v4M14 21v4'},
  talk:{n:['Distract','Distraer'],r:1.3,t:'foe',d:.1,ic:'M4 5h20v13H13l-6 6v-6H4zM9 10h10M9 14h6'},
@@ -27,6 +27,8 @@ export const ABI={
  keg:{n:['Powder keg','Barril'],r:.6,t:'spot',d:1,ic:'M8 5h12c3 6 3 12 0 18H8C5 17 5 11 8 5M6 11h16M6 18h16'},
  shot:{n:['Blunderbuss','Trabuco'],r:6,t:'foe',d:.5,ic:'M3 20l5-6h12l5-3v7l-5-1H11l-3 7zM12 17v3h3'}
 } as unknown as Record<AbilityId, Ability>;
+/** The carry button while a body is being carried. */
+export const DROP={n:['Drop body','Soltar cuerpo'],ic:'M4 24h20M6 19h11a3 3 0 1 0 0-1M14 3v11M9 9l5 5 5-5'};
 ABI.loot={n:['Search','Registrar'],r:1.15,t:'loot',d:.8,ic:'M12 5a7 7 0 1 0 .1 0M17 17l7 7'};
 ABI.haz={n:['Cause an accident','Provocar accidente'],r:1.45,d:1};
 ABI.hit={n:['Knock it down','Voltearlo'],r:7.5,d:.5};
