@@ -20,7 +20,7 @@ import { near } from './picking';
 import { keptGame, load, save } from './session';
 import { ui } from './state';
 import { drawTitle } from './title';
-import { TU, tutMark, tutOff } from './tutorial';
+import { keyOf, TU, tutMark, tutOff } from './tutorial';
 
 const span=()=>{const[a,b]=[...ptr.values()];return[hyp(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2]};
 const ptr=new Map();
@@ -39,7 +39,7 @@ cv.addEventListener('pointercancel',up);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();if(ui.screen!=='game')return;const[a,b]=[(e.clientX-view.vw/2)/view.cam.z+view.cam.x,(e.clientY-view.vh/2)/view.cam.z+view.cam.y];view.cam.z=Math.max(.6,Math.min(2.4,view.cam.z*Math.exp(-e.deltaY*.0012)));view.cam.x=a-(e.clientX-view.vw/2)/view.cam.z;view.cam.y=b-(e.clientY-view.vh/2)/view.cam.z;clampCam()},{passive:false});
 mc.addEventListener('pointerdown',e=>{const r=mc.getBoundingClientRect();if(view.mini){view.cam.x=((e.clientX-r.left)/r.width*336-view.mini.ox)/view.mini.k;view.cam.y=((e.clientY-r.top)/r.height*176-view.mini.oy)/view.mini.k;clampCam()}});
-$('hud').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.t==='off')tutOff();else if(d.t==='ok'&&TU.cur)tutMark(TU.cur.s.id);if(d.p==='all')runPlan();else if(d.p==='clear')sim.G.units.forEach(u=>u.plan=[]);else if(d.p==='exit')session.planning=false;else if(d.p)runPlan(unit(d.p));const iu=session.sel.length===1?unit(session.sel[0]):null;if(d.k)ui.invSel=d.k;if(d.i==='close')ui.invOpen=false;if(d.i==='cancel')session.mode=null;if(d.f)setFuse(d.f==='1');if(d.i==='use')useItem(iu,ui.invSel);if(d.i==='feed'&&iu){session.mode=session.mode==='feed'?null:'feed';if(session.mode)say(['Choose the dog','Elegí al perro'])}if(d.i==='drop')dropItem(iu,ui.invSel);if(d.g)give(iu,unit(d.g),ui.invSel);if(d.s){SYS[d.s]();if(d.s!=='more'&&['menu','save','load'].includes(d.s))ui.moreOpen=false}if(d.u){if(session.mode==='heal')order(unit(session.sel[0]),{k:'heal',unit:d.u}),session.mode=null;else pick(d.u,e.shiftKey)}if(d.a)skill(d.a);if(!e.detail){}else b.blur()});
+$('hud').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.t==='off')tutOff();else if(d.t==='ok'&&TU.cur)tutMark(keyOf(TU.cur.s));if(d.p==='all')runPlan();else if(d.p==='clear')sim.G.units.forEach(u=>u.plan=[]);else if(d.p==='exit')session.planning=false;else if(d.p)runPlan(unit(d.p));const iu=session.sel.length===1?unit(session.sel[0]):null;if(d.k)ui.invSel=d.k;if(d.i==='close')ui.invOpen=false;if(d.i==='cancel')session.mode=null;if(d.f)setFuse(d.f==='1');if(d.i==='use')useItem(iu,ui.invSel);if(d.i==='feed'&&iu){session.mode=session.mode==='feed'?null:'feed';if(session.mode)say(['Choose the dog','Elegí al perro'])}if(d.i==='drop')dropItem(iu,ui.invSel);if(d.g)give(iu,unit(d.g),ui.invSel);if(d.s){SYS[d.s]();if(d.s!=='more'&&['menu','save','load'].includes(d.s))ui.moreOpen=false}if(d.u){if(session.mode==='heal')order(unit(session.sel[0]),{k:'heal',unit:d.u}),session.mode=null;else pick(d.u,e.shiftKey)}if(d.a)skill(d.a);if(!e.detail){}else b.blur()});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.l)brief(+b.dataset.l)});
 $('cont').onclick=()=>{const a=keptGame();if(a)carryOn(a.d,a.key)};
 $('mus').onclick=toggleMusic;
