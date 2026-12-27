@@ -12,9 +12,15 @@ export const LOOK={
  n:{leg:'#9b6b40',coat:'#a9683f',skin:'#a9683f',hair:'#17110e',hat:'band',cloak:'#8a6238',bow:1},
  s:{leg:'#24527a',coat:'#f0e8d8',skin:'#d29a72',hair:'#1d120e',hat:'braid',skirt:'#2a608f',shawl:'#c23a30'},
  j:{leg:'#5c4a38',coat:'#ece2c8',skin:'#5a3521',hair:'#120c0a',hat:'kerchief',strap:'#6b4425',gun:1},
+ z:{leg:'#3f4657',coat:'#85417a',skin:'#c08a62',hair:'#241610',hat:'gaucho',scarf:'#efe6d0',guitar:1},
  m:{leg:'#7b6a52',coat:'#5f7f8f',skin:'#cf9870',hair:'#4a2c1a',hat:'none'},
  es:{leg:'#ece6d8',coat:'#2c4a86',skin:'#e0ab86',hair:'#4a3020',hat:'shako',face:'#c4322b',belt:1,gun:1},
  eo:{leg:'#ece6d8',coat:'#2c4a86',skin:'#e0ab86',hair:'#4a3020',hat:'bicorne',face:'#c4322b',gold:1,sword:1},
+ h_jar:{leg:'#ece6d8',coat:'#1f3d2e',skin:'#d9a884',hair:'#6d6258',hat:'bicorne',face:'#e2b63a',gold:1,sword:1,side:1},
+ h_com:{leg:'#ece6d8',coat:'#24503a',skin:'#d2a07c',hair:'#33241c',hat:'bicorne',face:'#e9e2d0',gold:1,sword:1},
+ scout:{leg:'#7b6a52',coat:'#4f7ea6',skin:'#b9805a',hair:'#1d120e',hat:'gaucho',strap:'#efe6d0'},
+ bs:{leg:'#ece6d8',coat:'#2f6247',skin:'#cf9a74',hair:'#2b1a12',hat:'shako',face:'#e2b63a',belt:1,gun:1},
+ bo:{leg:'#ece6d8',coat:'#234a37',skin:'#d7a57f',hair:'#33241c',hat:'bicorne',face:'#e2b63a',gold:1,sword:1},
  ps:{leg:'#d9cba8',coat:'#6b4629',skin:'#dba67f',hair:'#3a2418',hat:'shako',face:'#e2b63a',belt:1,gun:1},
  po:{leg:'#ece6d8',coat:'#4c2f1e',skin:'#dba67f',hair:'#3a2418',hat:'bicorne',face:'#e2b63a',gold:1,sword:1}};
 // Clothes above the waist, pelvis at y=-13. sw is the cloth swing (-1..1), driven by speed
@@ -27,6 +33,7 @@ export function torsoArt(c,o,back,sw=0){
  if(o.belt){line(c,-4,-26,4,-15,1.6,'#f4f0e4');line(c,4,-26,-4,-15,1.6,'#f4f0e4')}
  if(o.strap)line(c,-4,-27,4,-15,2,o.strap);
  if(o.gold){oval(c,-5,-26.5,2.3,1.3,'#e9c04b');oval(c,5,-26.5,2.3,1.3,'#e9c04b');line(c,-5,-14.5,5,-14.5,2.2,'#c4322b')}
+ if(o.scarf){if(!back)poly(c,[[-1.4,-28],[3.6,-28],[3,-13.4],[.2,-13.4]],'#d9cdb0');poly(c,[[-3.6,-28.6],[3.8,-28.6],[4.4,-26],[1.4,-23.6],[-3.4,-26.4]],o.scarf)}
  if(o.shawl)poly(c,[[-6,-27],[0,-29.5],[6,-27],[3,-20],[-7+sw*3,-18]],o.shawl)}
 export function ponchoArt(c,o,sw=0){const h=sw*3;poly(c,[[-3,-28.5],[3,-28.5],[9+h*.5,-13+Math.abs(sw)],[h*.8,-9.5],[-9+h,-13-Math.abs(sw)*1.5]],o.coat);poly(c,[[-3,-28.5],[-1,-28.5],[-3+h*.8,-11],[-9+h,-13-Math.abs(sw)*1.5]],shade(o.coat,-.3));line(c,4.4,-26,7+h*.5,-13.2,1.3,o.stripe);line(c,-1.4,-27,-2.6+h*.8,-11,1.3,shade(o.stripe,-.25))}
 export function headArt(c,o,back,mini,sw=0,X=1){
@@ -49,5 +56,8 @@ export function figure(c: Ctx,k: string,back: boolean|number,ph: number,mv: bool
  if(o.gun){line(c,6,-14,-5,-37,1.8,'#5b3820');line(c,-2.4,-31.5,-6,-39,1.2,'#c6ccd0')}
  if(o.sword)line(c,-4,-14,-10,-3,1.5,'#c6ccd0');
  if(o.bow)bowArt(c,3,-20,0,0);
+ if(o.guitar){guitarArt(c,2,-17,-.42);oval(c,3.4,-15.4,1.7,1.7,o.skin);line(c,-4.6,-25,-5.6,-19,3,shade(o.coat,-.12));line(c,-5.6,-19,2.4,-15.6,2.8,shade(o.coat,.08))}
  headArt(c,o,back,mini)}
+/** A guitar whose neck points to the right before turning it. */
+export function guitarArt(c,x,y,rot){c.save();c.translate(x,y);c.rotate(rot);line(c,4,0,17,0,2.2,'#4a2c18');line(c,16.6,0,20.4,-.2,3.4,'#2e1a0f');oval(c,-5,0,6,5.2,'#8a4f22');oval(c,2,0,4.4,4,'#8a4f22');oval(c,-5,-.4,5,4.3,'#c98a45');oval(c,2,-.4,3.5,3.2,'#c98a45');oval(c,-.6,-.2,1.7,1.7,'#2b1810');line(c,-7.4,-1.8,-7.4,1.8,1.3,'#3b2213');line(c,-7,-.2,17,-.2,.6,'#f3e8cc');c.restore()}
 export function bowArt(c,x,y,rot,draw){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();c.arc(-2,0,10,-1,1);c.lineWidth=1.6;c.strokeStyle='#5b3a1e';c.stroke();line(c,3.4,-8.4,3.4-draw,0,.7,'#e8dfc8');line(c,3.4-draw,0,3.4,8.4,.7,'#e8dfc8');c.restore()}

@@ -11,10 +11,15 @@ export async function refactoredEngine(): Promise<Engine> {
   const { newGame, update } = await import('../../src/sim/game');
   const { order, runPlan } = await import('../../src/sim/orders');
   const { useItem, give, dropItem } = await import('../../src/sim/inventory');
-  const { dropBody } = await import('../../src/sim/units');
+  const { dropBody, TOO_LATE } = await import('../../src/sim/units');
   const { noise } = await import('../../src/sim/alert');
+  // the missions as they were recorded, with their starting supplies
+  const { LV } = await import('../../src/data/levels'), { ORIGINAL } = await import('./levels-original.ts');
+  LV.splice(0, ORIGINAL.length, ...ORIGINAL);
   const messages: string[] = [];
-  connectHost({ message: text => messages.push(tr(text)) });
+  // The original game broke off its step here with an error, when two heroes went for the same box. That is fixed, but it is in three of
+  // the recordings: failing at the same point keeps them comparable from there on.
+  connectHost({ message: text => { if (text === TOO_LATE) throw new TypeError('as in the original'); messages.push(tr(text)) } });
   session.mode = null; session.planning = false;
   return {
     get G() { return sim.G }, get L() { return sim.L }, get M() { return sim.M }, get mode() { return session.mode },

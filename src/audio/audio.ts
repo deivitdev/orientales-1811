@@ -26,7 +26,7 @@ function audio(){
  else if(!sound.ac)build();
  if(sound.ac.state!=='running'&&!document.hidden)quietly('resume')}
 // picks the theme for the current screen and keeps notes scheduled a little ahead
-function conduct(){if(!sound.ac||sound.ac.state!=='running')return;const t=sound.ac.currentTime,want=ui.screen==='title'?(ui.briefing?'brief':'title'):!sim.G?null:sim.G.over?(sim.G.over.win?'win':'lose'):'m'+sim.G.lvl,quiet=ui.screen==='game'&&!sim.G?.over&&(session.paused||session.planning||!$('dlg').hidden);
+function conduct(){if(!sound.ac||sound.ac.state!=='running')return;const t=sound.ac.currentTime,want=ui.screen==='title'?(ui.briefing?'brief':'title'):!sim.G?null:sim.G.over?(sim.G.over.win?'win':'lose'):sim.L.song,quiet=ui.screen==='game'&&!sim.G?.over&&(session.paused||session.planning||!$('dlg').hidden);
  sound.sfxOut.gain.setTargetAtTime(clampVol(sound.vol.s)/80,t,.05);sound.master.gain.setTargetAtTime(sound.music?clampVol(sound.vol.m)/70*.8*(quiet?.4:1):0,t,.15);
  if(!sound.music){if(sound.band.name)sound.band.stop(.4);return}if(want&&want!==sound.band.name)sound.band.start(want);if(sound.band.next<t)sound.band.next=t+.05;
  sound.band.tick(t+.45,ui.screen==='game'&&!sim.G.over&&!quiet&&(sim.G.alarm>0||sim.G.foes.some(f=>!f.down&&f.st==='att')))}

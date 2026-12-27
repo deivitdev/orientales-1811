@@ -3,11 +3,11 @@ import type { Mover, Point } from './types';
 import { adiff, hyp } from '../core/math';
 import { sim } from './state';
 
-/* Terrain: . grass  , dirt  ~ deep water  = ford  t tall grass  T tree  # wall  f fence  B building  o low prop */
-export const NOWALK=new Set(['T','#','f','B','o']),NOSEE=new Set(['T','#','B']);
+/* Terrain: . grass  , dirt  ~ deep water  = ford  t tall grass  T tree  # wall  f fence  B building  o low prop  z ditch  b bridge  G gate */
+export const NOWALK=new Set(['T','#','f','B','o','z','G']),NOSEE=new Set(['T','#','B','G']);
 export const can=(i: number,j: number,sw?: boolean|number)=>{const c=sim.M.at(i,j);return c!=='X'&&!NOWALK.has(c)&&(sw||c!=='~')};
 export function los(ax: number,ay: number,bx: number,by: number){const d=hyp(bx-ax,by-ay),n=Math.ceil(d*5);for(let k=1;k<n;k++){const i=Math.floor(ax+(bx-ax)*k/n),j=Math.floor(ay+(by-ay)*k/n);if(NOSEE.has(sim.M.at(i,j)))return false}return true}
-function clear(ax: number,ay: number,bx: number,by: number,sw?: boolean|number){const d=hyp(bx-ax,by-ay)||1,n=Math.ceil(d*5),nx=-(by-ay)/d*.26,ny=(bx-ax)/d*.26;for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;if(!can(Math.floor(x+nx),Math.floor(y+ny),sw)||!can(Math.floor(x-nx),Math.floor(y-ny),sw))return false}return true}
+export function clear(ax: number,ay: number,bx: number,by: number,sw?: boolean|number){const d=hyp(bx-ax,by-ay)||1,n=Math.ceil(d*5),nx=-(by-ay)/d*.26,ny=(bx-ax)/d*.26;for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;if(!can(Math.floor(x+nx),Math.floor(y+ny),sw)||!can(Math.floor(x-nx),Math.floor(y-ny),sw))return false}return true}
 export function findPath(ax: number,ay: number,bx: number,by: number,sw?: boolean|number): Point[]{
  const w=sim.M.w,h=sim.M.h,s=Math.floor(ay)*w+Math.floor(ax);let gi=Math.max(0,Math.min(w-1,Math.floor(bx))),gj=Math.max(0,Math.min(h-1,Math.floor(by)));
  const g=new Float32Array(w*h).fill(1e9),from=new Int32Array(w*h).fill(-1),cl=new Uint8Array(w*h),heap: Point[]=[];

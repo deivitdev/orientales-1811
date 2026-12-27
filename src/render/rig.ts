@@ -3,7 +3,7 @@ import type { Point } from '../sim/types';
 import { PI, ease, lerp, mix3 } from '../core/math';
 import { AN, newAnim } from './anim';
 import { line, oval, poly, shade } from './canvas';
-import { LOOK, bowArt, headArt, ponchoArt, torsoArt } from './figures';
+import { LOOK, bowArt, guitarArt, headArt, ponchoArt, torsoArt } from './figures';
 import { limb, stride } from './limbs';
 import { barrel } from './props';
 import { view } from './state';
@@ -34,6 +34,7 @@ export function rig(c,k,x,y,ang,a){const o=LOOK[k],dx=(Math.cos(ang+=viewAng())-
  let hN=swing(1),hF=swing(-1),gun=null;
  if(a.spin>.02)hN=mix3(hN,[1+Math.cos(t*15)*1.5,-4,sZ+9],a.spin*up);
  if(a.carry>.02)hN=mix3(hN,[sA+4,-4,sZ+1.5],a.carry*up);
+ if(o.guitar&&a.play>.02){hN=mix3(hN,[3.6,-3,sZ-10.6+Math.sin(t*9)*1.3],a.play*up);hF=mix3(hF,[13+Math.sin(t*2.3)*1.4,1.5,sZ-5.4],a.play*up)}
  if(o.bow){hF=mix3(hF,[11,1,sZ-1.5],a.bow*up);hN=mix3(hN,[10-a.bow*a.prog*10,-1,sZ-1.2],a.bow*up)}
  if(o.gun&&lie<.6&&a.wet<.5){ // butt and muzzle, blended between carry positions
   let b0=[sA*.7+4.4-beat*mv*.8,-3,sZ-11.5],m0=[sA-5.5-beat*mv*.8,-3,sZ+12.5+bob*.3];const free=1-Math.max(low,a.work,a.keg,a.grip,held);b0=mix3(b0,[sA-6,-1,sZ+1],low);m0=mix3(m0,[sA+15,-1,sZ+4.5],low);
@@ -45,15 +46,18 @@ export function rig(c,k,x,y,ang,a){const o=LOOK[k],dx=(Math.cos(ang+=viewAng())-
  const body=()=>{if(o.skirt){const w=loc(-4,-17),v=loc(4,-17),A=P3(...fN),B=P3(...fF),l=Math.min(A[0],B[0])-4.4+a.sw*2.4,rr=Math.max(A[0],B[0])+4.4+a.sw,yb=lie>0||kn>.3?Math.max(A[1],B[1]):-1-mv*.5;c.beginPath();c.moveTo(...w);c.quadraticCurveTo(w[0]-1.6,(w[1]+yb)/2,l,yb);c.quadraticCurveTo((l+rr)/2,yb+1.6,rr,yb);c.quadraticCurveTo(v[0]+1.6,(v[1]+yb)/2,...v);c.closePath();c.fillStyle=o.skirt;c.fill();poly(c,[w,[w[0]+3,w[1]],[lerp(l,rr,.32),yb+.6],[l,yb]],shade(o.skirt,-.25));line(c,lerp(l,rr,.62),yb,v[0]-2,v[1]+2,.9,shade(o.skirt,-.18))}
   c.save();c.translate(H[0],H[1]);c.rotate(th2);c.scale(1-(1-X)*.04,sq);c.translate(0,13.4);torsoArt(c,o,back,a.sw);if(o.poncho&&!back&&Math.max(a.grip,a.work,a.spin,a.carry)<.2&&low<.4)ponchoArt(c,o,a.sw);else if(o.poncho)ponchoArt(c,o,a.sw);c.restore()};
  const head=()=>{const look=idle*(1-low)*Math.sin(t*.7)*Math.max(0,Math.sin(t*.23))*.12,n=loc(0,-28);c.save();c.translate(...n);c.rotate(th2*.14+look+a.hurt*-.3*up+wr*.1+(a.aim*.06)-low*X*.12);c.translate(look*9*(X<.6?1:0),28);headArt(c,o,back,0,a.sw,X);c.restore()};
- const drawBow=()=>{if(!o.bow||lie>.5||wet>.5)return;const h=P3(...hF),e=a.bow;if(e>.3&&a.item==='arrow'){const n=P3(...hN),d=P3(1,0,0),rot=Math.atan2(d[1],d[0]);bowArt(c,h[0]+1,h[1],rot,Math.max(0,h[0]+4-n[0]));line(c,n[0],n[1],n[0]+15*Math.cos(rot),n[1]+15*Math.sin(rot),1,'#efe6d0')}else bowArt(c,h[0]-1,h[1]-1,low>.5?1.4:.15+beat*mv*.12,0)};
+ const drawBow=()=>{if(!o.bow||lie>.5||wet>.5)return;const h=P3(...hF),e=a.bow;if(e>.3&&(a.item==='arrow'||a.item==='smoke')){const n=P3(...hN),d=P3(1,0,0),rot=Math.atan2(d[1],d[0]);bowArt(c,h[0]+1,h[1],rot,Math.max(0,h[0]+4-n[0]));line(c,n[0],n[1],n[0]+15*Math.cos(rot),n[1]+15*Math.sin(rot),1,'#efe6d0')}else bowArt(c,h[0]-1,h[1]-1,low>.5?1.4:.15+beat*mv*.12,0)};
  // far side first; from behind, whatever the hands hold is hidden by the back
  if(!o.skirt||lie>.4)drawLeg(fF,2.1,1);else drawLeg(fF,2.1,1);
- const front=Math.max(a.port,a.aim,a.load,a.work,a.keg,a.bow,a.grip)>.4;
- if(back){arm(hF,3.8,1);if(front){drawGun();arm(hN,-3.8,0)}drawBow()}else arm(hF,3.8,1);
+ const front=Math.max(a.port,a.aim,a.load,a.work,a.keg,a.bow,a.grip,a.play)>.4,strung=o.guitar&&a.play>.4&&lie<.5;
+ const drawGuitar=()=>{const p=P3(3.4,-1,sZ-10.4);guitarArt(c,p[0]+(1-X)*1.5,p[1],-.36+Math.sin(t*4.5)*.03)};
+ if(back){arm(hF,3.8,1);if(front){drawGun();if(strung)drawGuitar();arm(hN,-3.8,0)}drawBow()}else arm(hF,3.8,1);
  if(o.sword&&!(lie>.5)){const p=loc(-3,-14.5),w=a.sw*4;line(c,p[0],p[1],p[0]-6+w,p[1]+11-Math.abs(w)*.6,1.6,'#c6ccd0');oval(c,p[0],p[1],1.4,1.4,'#e9c04b')}
  drawLeg(fN,-2.1,0);if(o.gun&&!back&&!front&&low<.5&&a.wet<.5&&X<.35)drawGun();
+ if(o.guitar&&!strung&&!back&&lie<.5&&wet<.5){const p=loc(-6,-22);guitarArt(c,p[0],p[1],-1.05+th2*.8)}
  body();head();
- if(!back){if(a.keg>.3&&lie<.1){const q=P3(9,0,sZ-15.5);barrel(c,q[0],q[1])}if(!(X<.35&&!front&&low<.5))drawGun();drawBow();
+ if(o.guitar&&!strung&&back&&lie<.5&&wet<.5){const p=loc(-2,-20);guitarArt(c,p[0],p[1],-1.2+th2*.8)}
+ if(!back){if(a.keg>.3&&lie<.1){const q=P3(9,0,sZ-15.5);barrel(c,q[0],q[1])}if(!(X<.35&&!front&&low<.5))drawGun();drawBow();if(strung){drawGuitar();arm(hF,3.8,1)}
   if(front&&!o.poncho&&o.gun)arm(hF,3.8,1)}
  if(!(back&&front)){if(back)drawGun();if(!o.poncho||Math.max(a.grip,a.work,a.spin,a.carry,low,wet)>.2)arm(hN,-3.8,0)}
  if(o.poncho&&a.grip>.2)arm(hF,3.8,1);

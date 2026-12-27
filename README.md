@@ -1,16 +1,34 @@
 # Orientales 1811
 
-A real-time stealth tactics game for the browser, in the vein of classic isometric commando games. It is set in the Banda Oriental (today's Uruguay) in 1811.
+A real-time stealth tactics game for the browser, in the vein of classic isometric commando games. It is set in the Banda Oriental (today's Uruguay), in 1811 and 1825.
 
 **Play:** https://deivitdev.github.io/orientales-1811/
 
-You lead four heroes through three missions:
+You lead five heroes through two campaigns. Each one is open from the start, and its missions open in order.
 
-1. **La caballada del Rey**: a dawn rescue at an estancia.
-2. **Víspera de Las Piedras**: night sabotage in the royalist camp.
-3. **La Redota**: escort the carts to the river.
+**1811: La patria vieja**
 
-The heroes and their missions are fiction. The dates, places and enemy commanders are based on history.
+1. **La caballada del Rey** (Cimarrón and Ñandú): a dawn rescue at an estancia.
+2. **Víspera de Las Piedras** (Cimarrón, Ñandú, Soledad and Joaquín): night sabotage in the royalist camp.
+3. **La Redota** (Cimarrón, Ñandú, Joaquín and Zorzal): escort the carts to the river.
+
+**1825: La Cruzada Libertadora**
+
+4. **La Agraciada** (Ñandú and Cimarrón): horses and a signal fire for the Thirty-Three.
+5. **Los Portones de Haedo** (Soledad and Joaquín): open the only way out for the imperial herds.
+6. **Santa Teresa** (all five): a fortress that opens from the inside.
+
+Every hero is needed: each mission asks for a technique of each of them, and most of them for a step that takes two at once.
+
+| Hero | What they do |
+| --- | --- |
+| Cimarrón | Ties guards up, throws bolas, carries bodies and prisoners |
+| Ñandú | Swims, shoots arrows, imitates birds, and lays smoke that nobody sees through for 12 seconds |
+| Soledad | Walks past soldiers, distracts them, puts them to sleep, heals |
+| Joaquín | Sabotages muskets, alarm barrels and what an objective asks for (the howitzers of Las Piedras, the bar of the gates at Haedo) without a sound; places kegs with a fuse of 6 or 25 seconds; a blunderbuss as the last resort |
+| Zorzal | A payador: while he sings, soldiers and officers nearby come to listen and watch him, and only notice others who come very close |
+
+The heroes and everything they do are fiction, Zorzal included: payadores did sing in these lands, but he is none of them. The dates, places and named enemy commanders are based on history. In 1825 these are inventions of the game: the captured sergeant, the wounded scout, the bridge, the bell, the song, the captured commander, the blown magazine, and how the gates and the fortress were opened. The sources are linked in each briefing.
 
 ## Features
 
@@ -45,7 +63,7 @@ Both servers use the path of the published site: `http://localhost:<port>/orient
 
 ### Going back
 
-**To an earlier version of the game:** revert the commit on `main` and let the workflow publish it. Players get it like any other update. Do not delete `sw.js` or return to "Deploy from a branch": an installed copy that finds no `sw.js` keeps the version it has, for good.
+**To an earlier version of the game:** revert the commit on `main` and let the workflow publish it. Players get it like any other update. The version from before the abilities keeps its game in progress under `or1811-auto`, and does not see newer games, which it could not play. They wait under `or1811-game` until the site moves forward again. Do not delete `sw.js` or return to "Deploy from a branch": an installed copy that finds no `sw.js` keeps the version it has, for good.
 
 **Leaving offline play altogether:** players need a last `sw.js` that removes the old one.
 
@@ -63,7 +81,7 @@ What a player sees:
 
 ## How it is made
 
-TypeScript, HTML and CSS. The game itself uses no libraries. The service worker that makes it work offline is generated with [Workbox](https://github.com/GoogleChrome/workbox). Graphics are drawn in code on a 2D canvas, and sound and music are generated with Web Audio. Progress is saved in the browser with `localStorage`. The game requests nothing from other sites.
+TypeScript, HTML and CSS. The game itself uses no libraries. The service worker that makes it work offline is generated with [Workbox](https://github.com/GoogleChrome/workbox). Graphics are drawn in code on a 2D canvas, and sound and music are generated with Web Audio. Progress is saved in the browser with `localStorage`: results under `or1811-prog`, and the game in progress under `or1811-game`. The game requests nothing from other sites.
 
 | Folder | What it holds |
 | --- | --- |
@@ -91,9 +109,25 @@ TypeScript, HTML and CSS. The game itself uses no libraries. The service worker 
 
 A variable that only one module uses stays private to it. The simulation reports to the page only through `src/sim/host.ts` and the `sim.events` queue. `tsconfig.sim.json` checks the rules strictly and without browser types, so a page dependency there fails the build.
 
+**Missions.** `src/data/levels.ts` holds the missions of 1811 and `src/data/crusade.ts` those of 1825; `campaigns.ts` groups them. What sets a mission apart (night, army, music, mist, tutorial) is a property of its level, never its number. Saves refer to missions by position, so add new ones at the end.
+
+An objective normally asks a hero to stand at a place. Optional fields ask for more, and `src/sim/goals.ts` resolves them:
+
+- `by` asks for a technique: `call`, `smoke`, `sabotage`, `arrow`, `heal`, `drug` (a given guard) or `bring` (a given guard, tied up and alive, to a place).
+- `hold` names a guard whom Soledad has to keep talking while another hero works.
+- `veil` asks for Ñandú's smoke over the place while another hero works.
+- `tune` asks for Zorzal's song at a place, with the given guards listening, while another hero works.
+- `lasts` undoes it after some seconds if nobody has done what comes next, and `regroup` sends guards to other posts once it is done.
+
+`works` are things that Joaquín can ruin apart from the objectives: an alarm barrel (no reinforcements) or a rack of muskets (half of the shots fail). `src/data/tuning.ts` holds the numbers of the abilities, for the rules and for the texts that mention them. `prop` names the thing on the map that an objective puts out of use, such as the bell.
+
+`later` hides what an objective is about until those in `need` are done, and `passages` are gates and bridges that an objective opens or destroys. The last arrow, smoke, herbs, caña or bolas that an objective needs cannot be spent on anything else, and `deadEnd` ends a mission that can no longer be won, saying why.
+
 **Updates.** The game looks for a new version when it is opened, when it is shown again and on the way back to the title, at most every five minutes. A new version waits while a mission is on screen. It takes over on the title screen, with one reload, or the next time the game is opened. The updater (`src/pwa/start.ts`) is a separate script that loads before the game, so a release that fails to start can still receive its fix.
 
-**Changing the rules.** `tests/fixtures/original` holds 14 runs recorded from the original single-file game, and the simulation has to reproduce them exactly. When you change a rule on purpose, these tests fail. Check that the differences are the ones you wanted, then run:
+**Changing a mission.** A game kept in the middle of a mission may not fit a mission that has changed. Raise `EDITION` in `src/ui/session.ts` when a map, a team or an objective changes: games kept by an older edition then start again from the briefing, with a message. Completed missions and honours are kept apart and stay. A kept game of a newer edition, or of a mission this code does not have, is left as it is, and the player is asked to reload.
+
+**Changing the rules.** `tests/fixtures/original` holds 14 runs recorded from the original single-file game, and the simulation has to reproduce them exactly. The missions of 1811 have changed since, so these runs use a frozen copy of the original level data (`tests/parity/levels-original.ts`): what they check is that the rules stay the same wherever the new abilities are not used. When you change a rule on purpose, these tests fail. Check that the differences are the ones you wanted, then run:
 
 ```sh
 npm run rules:accept

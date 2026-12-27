@@ -20,6 +20,6 @@ export function drawPoster(){if(!view.PO)return;const{w,h,c}=view.PO,r=rng(12),f
  for(let q=0;q<5;q++){c.save();c.translate((w*(.03+q*.062)+t*3.4)%(w+60)-30,h*.785+Math.sin(q)*3);c.scale(.36,.36);cartDraw(c,0,0,1,t*2.2+q);c.restore()}
  full(view.PO.F);const sw=Math.sin(t*.9)*.006;c.save();c.transform(1,0,-sw,1,sw*h*.87,0);full(view.PO.T);c.restore();full(view.PO.B);
  // long shadows towards the viewer, away from the low sun
- const s=Math.min(h/78,w/170),at=i=>[w*(w<640?.2:h<260?.5:.33)+i*s*22+(w<640?i*4:0),h*.985-Math.abs(i-1.4)*3];c.globalAlpha=.4;for(let i=0;i<4;i++){const[x,y]=at(i),d=(x-w*.62)/w*1.5;poly(c,[[x-s*7,y],[x+s*7,y],[x+s*7+d*90,h+30],[x-s*7+d*90,h+30]],'#0b0610')}c.globalAlpha=1;
- ['j','g','n','s'].forEach((k,i)=>{c.save();c.translate(...at(i));c.scale(i>1?-s:s,s*(1+Math.sin(t*1.9+i*1.3)*.008));oval(c,0,0,11,3,'#0006');figure(c,k,false,.9,i%2,1);c.restore()});
+ const s=Math.min(h/78,w/170),at=i=>[w*(w<640?.2:h<260?.5:h<400?.45:.33)+i*s*22+(i>3?s*6:0)+(w<640?i*4:0),h*.985-Math.abs(i-1.4)*3];c.globalAlpha=.4;for(let i=0;i<5;i++){const[x,y]=at(i),d=(x-w*.62)/w*1.5;poly(c,[[x-s*7,y],[x+s*7,y],[x+s*7+d*90,h+30],[x-s*7+d*90,h+30]],'#0b0610')}c.globalAlpha=1;
+ ['j','g','n','s','z'].forEach((k,i)=>{c.save();c.translate(...at(i));c.scale(i>1?-s:s,s*(1+Math.sin(t*1.9+i*1.3)*.008));oval(c,0,0,11,3,'#0006');figure(c,k,false,.9,i%2,1);c.restore()});
  for(let q=0;q<w/3;q++){const x=r()*w,l=8+r()*26,b=r()*14-4+(Math.sin(t*1.8-x*.012)*.6+.3)*l*.35;c.beginPath();c.moveTo(x,h+2);c.quadraticCurveTo(x,h-l*.6,x+b,h-l);c.lineWidth=2;c.strokeStyle=r()<.5?'#16211c':'#2c3326';c.stroke()}}

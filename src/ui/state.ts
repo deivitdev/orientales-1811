@@ -7,6 +7,8 @@ export const ui = {
   msgT: 0,
   /** What the HUD showed last; '' forces a redraw. */
   hudKey: '',
+  /** Joaquín lights the long fuse, instead of the short one. */
+  fuse: false,
   invOpen: false, invSel: null as any, moreOpen: false,
   /** Pointer position and whether it is over the map. */
   mouse: null as [number, number, boolean] | null,

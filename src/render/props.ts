@@ -3,6 +3,8 @@ import type { Ctx } from './canvas';
 import { PI, hash, hyp } from '../core/math';
 import { line, oval, poly, shade } from './canvas';
 import { limb, stride } from './limbs';
+import type { SideId } from '../data/sides';
+import { raised } from './scenes';
 import { view } from './state';
 import { wind } from './wind';
 import { P, iso } from '../sim/projection';
@@ -26,10 +28,19 @@ export function dogArt(c,d,p){const mv=d.path.length>0,eat=d.st==='eat'&&!mv,bar
  oval(c,-1,-10.8,9.4,4,col);oval(c,5,-11,4.6,4.8,col);oval(c,7.2,-9.6,2.2,2.8,tan);line(c,-7,-13.6,4,-14.6,1.2,'#75625a');
  c.save();c.translate(8,-13);c.rotate(eat?1.05+Math.sin(view.clock*9)*.1:bark?-.35-yap*.12:Math.sin(view.clock*1.3+d.ph)*.06);line(c,0,1,3.4,-3,4.4,shade(col,.06));oval(c,4.4,-4,3.4,3,col);poly(c,[[5.4,-5.6],[11,-4.2],[11,-2.6-yap],[5.6,-1.4]],tan);oval(c,10.8,-3.9,.9,.8,dk);if(yap>.2)poly(c,[[6,-1.8],[10,-1.4+yap*1.6],[6.2,-.4]],'#a4483c');poly(c,[[2.6,-6],[1.2,-10],[4.8,-6.8]],dk);oval(c,5.6,-5.4,.9,.8,tan);oval(c,5.9,-4.9,.6,.6,'#0c0806');c.restore();
  line(c,7,-14.6,9.2,-10.4,1.5,'#d8452f');c.restore();if(eat){const m=flip?-1:1;oval(c,p[0]+m*17,p[1]-.5,3,1.6,'#a8543c')}}
-export function drawFlag(c,s){const p=P(s.x0+.05,s.y0+.05),H=112;oval(c,p[0],p[1],4,2,'#0005');line(c,p[0],p[1],p[0],p[1]-H,2.6,'#5a4026');oval(c,p[0],p[1]-H-1,2.4,2.4,'#d9b25a');const n=12,W=34,h=21,w=.6+Math.max(0,wind(s.x0,s.y0))*.6,at=(i,v)=>{const u=i/n;return[p[0]+u*W,p[1]-H+3+v*h+Math.sin(u*7-view.clock*6)*4*u*w+u*u*(1.4-w)*7]};
- const bands: [number,number,string][]=sim.G.lvl===2?[[0,1,'#f1ece0']]:[[0,.27,'#c02a26'],[.27,.73,'#efc23a'],[.73,1,'#c02a26']];
- for(const[a,b,col]of bands)for(let i=0;i<n;i++)poly(c,[at(i,a),at(i+1.1,a),at(i+1.1,b),at(i,b)],shade(col,Math.cos(i/n*7-view.clock*6)*.16-.05));
- if(sim.G.lvl===2){const m=at(6,.5);oval(c,m[0],m[1],4.6,6,'#b3322a');oval(c,m[0],m[1],2.6,3.6,'#2f5f96')}}
+type FlagId = SideId | 'treintaytres';
+const BANDS: Record<FlagId, [from: number, to: number, colour: string][]>={royal:[[0,.27,'#c02a26'],[.27,.73,'#efc23a'],[.73,1,'#c02a26']],portugal:[[0,1,'#f1ece0']],brazil:[[0,1,'#1f7a45']],treintaytres:[[0,1/3,'#4f8fd0'],[1/3,2/3,'#f4f1e6'],[2/3,1,'#c8352c']]};
+/** The cloth of a flag. at: point at a fraction of its width and height; tint: how light it is there. */
+function cloth(c,k: FlagId,at: (u: number,v: number)=>number[],tint: (u: number)=>number,big?: boolean){const n=12;
+ for(const[a,b,col]of BANDS[k])for(let i=0;i<n;i++)poly(c,[at(i/n,a),at((i+1.1)/n,a),at((i+1.1)/n,b),at(i/n,b)],shade(col,tint(i/n)));
+ if(k==='portugal'){const m=at(.5,.5);oval(c,m[0],m[1],4.6,6,'#b3322a');oval(c,m[0],m[1],2.6,3.6,'#2f5f96')}
+ if(k==='brazil'){const edge=[...Array(7)].map((_,q)=>[q/6*.84+.08,.5-(q<3?q:6-q)/3*.4]);poly(c,[...edge.map(q=>at(q[0],q[1])),...edge.reverse().map(q=>at(q[0],1-q[1]))],'#efcb35')}
+ if(k==='treintaytres'&&big){const a=at(.5,.5),l=at(.4,.5),r=at(.6,.5);c.save();c.translate(a[0],a[1]);c.rotate(Math.atan2(r[1]-l[1],r[0]-l[0]));c.font='700 5.2px "Alegreya Sans",sans-serif';c.textAlign='center';c.fillStyle='#1d1c20';c.fillText('LIBERTAD O MUERTE',0,1.8);c.restore()}}
+/** A flag filling a portrait. */
+export function flagFace(c,k: FlagId){cloth(c,k,(u,v)=>[14+u*152,42+v*98+Math.sin(u*6)*5],u=>Math.cos(u*6)*.12)}
+export function drawFlag(c,s){const p=P(s.x0+.05,s.y0+.05),H=112,up=sim.L.raise&&Math.abs(s.x0+.05-sim.L.raise[0])<.1?raised():null,big=up!=null&&up>0;oval(c,p[0],p[1],4,2,'#0005');line(c,p[0],p[1],p[0],p[1]-H,2.6,'#5a4026');oval(c,p[0],p[1]-H-1,2.4,2.4,'#d9b25a');if(up===0)return;
+ const W=big?58:34,h=big?34:21,y0=big?(1-up!)*(H-46):0,w=.6+Math.max(0,wind(s.x0,s.y0))*.6,at=(u,v)=>[p[0]+u*W,p[1]-H+3+y0+v*h+Math.sin(u*7-view.clock*6)*4*u*w+u*u*(1.4-w)*7];
+ cloth(c,big?'treintaytres':sim.L.side,at,u=>Math.cos(u*7-view.clock*6)*.16-.05,big)}
 function flames(c,x,y,n,w,h,seed=0){for(let k=0;k<n;k++){const q=h*(.7+hash(k*3+seed)*.5)+Math.sin(view.clock*9+k*2+seed)*h*.16,u=x+(k/(n-1||1)-.5)*w;c.beginPath();c.moveTo(u-w/n,y);c.quadraticCurveTo(u-w/n*.6,y-q*.6,u+Math.sin(view.clock*7+k)*3,y-q);c.quadraticCurveTo(u+w/n*.8,y-q*.5,u+w/n,y);c.fillStyle=k%2?'#ffd75e':'#ff8a32';c.fill()}}
 export function hazArt(c,h){const p=P(h.x,h.y);c.save();
  if(h.ty==='cart'){const d=P(h.tx,h.ty2)[0]>=P(h.x0,h.y0)[0],ph=hyp(h.x-h.x0,h.y-h.y0)*9;if(h.done){c.translate(p[0],p[1]-3);c.rotate(d?.32:-.32);c.translate(-p[0],-p[1]+3)}cartDraw(c,p[0],p[1],0,ph,!d);if(!h.done&&!h.roll){const k=d?1:-1;poly(c,[[p[0]+k*10,p[1]+4],[p[0]+k*20,p[1]+4],[p[0]+k*19,p[1]-4]],'#6b4a2c')}}

@@ -7,12 +7,15 @@
 #hero h1{font-size:clamp(40px,7vw,68px);color:#fff3dc}
 #hero p{margin:8px 0 0;font-size:19px;color:#fff3dc;max-width:27em}
 #opt{position:absolute;right:calc(16px + var(--sr));top:calc(16px + var(--st));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}#opt button{background:#241a2c}
-#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);padding:0 var(--sr) 0 var(--sl)}
+#cards{background:var(--bg);padding:0 var(--sr) 0 var(--sl)}
+#cards header{padding:16px max(18px,2vw) 12px;background:#1b2b24;border-block:1px solid var(--line)}#cards header h2{font-size:30px;margin:0;color:#fff3dc}#cards header p{margin:2px 0 0}
+#cards .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #cards button{text-align:start;border:0;border-radius:0;border-right:1px solid var(--line);padding:18px max(18px,2vw) 22px;background:var(--bg);display:block}
 @media(hover:hover){#cards button:hover:not(:disabled){background:#24372e}}
+#cards .tales{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#cards .tales button{border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 16px;background:#24372e}
 #cont{margin-top:14px}
-@media(max-height:500px){#hero{flex-basis:calc(210px + var(--st))}#hero p{font-size:16px;max-width:22em}#cont{margin-top:8px}#cards button{padding-block:12px 14px}#cards h2{font-size:22px}}
-#cards h2{font-size:27px;margin:2px 0 6px}#cards small{font-size:15px;color:var(--sky)}#cards p{margin:0;color:var(--dim)}
+@media(max-height:500px){#hero{flex-basis:calc(210px + var(--st))}#hero p{font-size:16px;max-width:22em}#cont{margin-top:8px}#cards button{padding-block:12px 14px}#cards header{padding-block:10px 8px}#cards header h2{font-size:24px}#cards .trio h3{font-size:22px}}
+#cards h3{font:400 27px/1.1 "IM Fell Double Pica",Georgia,serif;margin:2px 0 6px}#cards small{font-size:15px;color:var(--sky)}#cards p{margin:0;color:var(--dim)}
 #cards b{display:block;margin-top:8px;font-size:15px;color:var(--ink);font-weight:500}
 #note{margin:0;padding:10px calc(18px + var(--sr)) calc(14px + var(--sb)) calc(18px + var(--sl));font-size:14px;color:var(--dim);background:var(--bg);border-top:1px solid var(--line)}
-@media(max-width:640px){#opt{flex-direction:column}#cards{grid-template-columns:minmax(0,1fr)}#cards button{border-right:0;border-bottom:1px solid var(--line)}#hero p{max-width:15em;font-size:17px}}
+@media(max-width:640px){#opt{flex-direction:column}#cards .trio{grid-template-columns:minmax(0,1fr)}#cards .trio button{border-right:0;border-bottom:1px solid var(--line)}#hero p{max-width:15em;font-size:17px}}

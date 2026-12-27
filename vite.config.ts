@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'Orientales 1811',
         short_name: 'Orientales',
-        description: 'Juego de sigilo y táctica en tiempo real, ambientado en la Banda Oriental de 1811.',
+        description: 'Juego de sigilo y táctica en tiempo real, ambientado en la Banda Oriental, en 1811 y en 1825.',
         lang: 'es',
         display: 'standalone',
         orientation: 'any',

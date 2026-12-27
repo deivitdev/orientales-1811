@@ -125,7 +125,7 @@ describe('healing', () => {
     expect([u.hp, u.inv.charque]).toEqual([full, 2]);
   });
   it.each([[1, 3], [3, 4]])('with herbs takes %i to %i, up to the health of the difficulty', (before, after) => {
-    newGame(2); terrain(field(48, 48)); sim.G.foes = []; sim.G.dogs = [];
+    newGame(1); terrain(field(48, 48)); sim.G.foes = []; sim.G.dogs = [];
     const healer = sim.G.units.find(u => u.ammo.heal)!, patient = sim.G.units.find(u => u !== healer && !u.npc)!, herbs = healer.ammo.heal!;
     [healer.x, healer.y, patient.x, patient.y] = [5, 5, 5.8, 5];
     patient.hp = before;
