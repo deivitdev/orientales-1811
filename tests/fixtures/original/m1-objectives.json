@@ -1,0 +1,62 @@
+{
+ "start": "825a10d8473a",
+ "hashes": [
+  "1ab516a7621f",
+  "f0acb39ca301",
+  "f3866c3d8047",
+  "a67447ac47e0",
+  "e588964e00c8",
+  "6f6234101406",
+  "900368e1ffab",
+  "d67745be1ef6",
+  "47d5faf2d1d7",
+  "b5bf38692f1f",
+  "674c54034d59",
+  "ff045794cd5f",
+  "884e820967f2",
+  "4b71ba728a86",
+  "6fe682ede004",
+  "eeb7c941ccbd",
+  "eafc2df7e103",
+  "5e5877381f4e",
+  "a6f027aa3209",
+  "b96223bdc99a",
+  "7b40fded41d4"
+ ],
+ "trace": [
+  "300 g:29.9,10.5 n:3.5,34.2 s:29.8,27.9 j:10.7,22.9 f0:25.29,28.63/sus f1:19.95,27.46/srch f2:9.8,20.5 f3:30.5,28.15/srch f4:27.39,31.06/srch f5:30.48,36.06/srch f6:25.84,27.86/srch f7:30.44,16.82/sus f8:26.07,12.07/att f9:24.6,9.69/att f10:8.5,5.5 f11:26.5,28.5/tied f12:29.5,10.5/out e0:28.84,27.6/srch",
+  "600 g:29.9,10.5 n:3.5,34.2 s:29.8,27.9 j:35.2,29.5 f0:27.69,27.89/srch f1:19.5,28.18/srch f2:9.8,20.5 f3:30.43,15.84/att f4:25.66,18.9/sus f5:34.09,34.77/srch f6:23.5,30.58 f7:30.31,15.83/att f8:26.07,12.07/att f9:24.6,9.69/att f10:10.26,10.77 f11:26.5,28.5/tied f12:29.5,10.5/out e0:27.48,30.59"
+ ],
+ "messages": [
+  "55 José Posadas quedó atado",
+  "59 Los guardias se llaman entre ellos para revisar",
+  "90 Los guardias se llaman entre ellos para revisar",
+  "105 ¡Alarma! Sin su jefe, nadie manda refuerzos",
+  "115 Cimarrón encontró: Parte militar, Botella de caña",
+  "210 Listo: Soledad: copiá los planes de Posadas",
+  "361 Listo: Joaquín: clavá los obuses",
+  "421 Mecha encendida: seis segundos",
+  "601 Listo: Volá el polvorín"
+ ],
+ "events": {
+  "thud": 1,
+  "spot": 7,
+  "bell": 1,
+  "ok": 4,
+  "gain": 3,
+  "talk": 1,
+  "shot": 11,
+  "hit": 7,
+  "fuse": 1,
+  "boom": 1
+ },
+ "end": {
+  "t": 21,
+  "over": {
+   "win": true
+  },
+  "kills": 0,
+  "tied": 1,
+  "alarms": 1
+ }
+}

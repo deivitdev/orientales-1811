@@ -1,0 +1,14 @@
+/* Colours, page and common controls. */
+/* Space taken by notches, rounded corners and the home bar: --st top, --sr right, --sb bottom, --sl left. All are 0 on
+   other screens. The page covers the whole screen (viewport-fit=cover), so whatever sits at an edge has to add them. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+:root{color-scheme:dark;--bg:#16211c;--panel:#1c2a24;--line:#3d5247;--ink:#f3ecdc;--dim:#b9c2b2;--red:#d63a2e;--sky:#8fc1dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2{font-family:"IM Fell Double Pica",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 12px;cursor:pointer}
+@media(hover:hover){button:hover{border-color:var(--dim)}}button{touch-action:manipulation}button:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);border-color:var(--red);font-weight:700;padding-inline:22px}
+[hidden]{display:none!important}

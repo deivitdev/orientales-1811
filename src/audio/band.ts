@@ -1,0 +1,29 @@
+/** Plays songs on any audio context, so a test can render them offline. */
+import { SONGS, hz, parseSong } from './songs';
+import { PI } from '../core/math';
+
+export class Band{
+ ac: any;cache: Record<string, any>;out: any;rev: any;
+ /** The song playing, its name, the output of this song, the next step and when it sounds. */
+ song: any;name: string|null;bus: any;n: number;next: number;
+ constructor(ac,out){this.ac=ac;this.cache={};this.out=ac.createGain();this.out.connect(out);const sr=ac.sampleRate,ir=ac.createBuffer(2,sr*2.2|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<d.length;i++){lp+=((Math.random()*2-1)-lp)*.35;d[i]=lp*(1-i/d.length)**3}}this.rev=ac.createConvolver();this.rev.buffer=ir;const wet=ac.createGain();wet.gain.value=.55;this.rev.connect(wet).connect(this.out)}
+ buf(key,sec,fill){if(!this.cache[key]){const b=this.ac.createBuffer(1,sec*this.ac.sampleRate|0,this.ac.sampleRate);fill(b.getChannelData(0),this.ac.sampleRate);this.cache[key]=b}return this.cache[key]}
+ // plucked gut string (Karplus-Strong with fractional tuning)
+ string(m){return this.buf('s'+m,2.4,(d,sr)=>{const per=sr/hz(m)-.5,N=Math.ceil(per)+1,fr=per-Math.floor(per),k=Math.floor(per),dec=.9965**(110/hz(m)*1.4)*.999,ex=Math.floor(per);let lp=0,last=0,mean=0;for(let i=0;i<ex;i++){lp+=((Math.random()*2-1)-lp)*.42;d[i]=lp;mean+=lp/ex}for(let i=0;i<ex;i++)d[i]-=mean;const src=d.slice(0,ex),cut=ex*.18|0;for(let i=cut;i<ex;i++)d[i]=src[i]-src[i-cut]*.8;for(let i=ex;i<d.length;i++){const a=d[i-k]||0,b=i>k?d[i-k-1]||0:0,v=a*(1-fr)+b*fr;d[i]+=dec*.5*(v+last);last=v}let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));const n=d.length,f=sr*.3;for(let i=0;i<n;i++)d[i]=d[i]/pk*Math.min(1,i/40)*Math.min(1,(n-i)/f)})}
+ drumBuf(k){const[f0,f1,len,dk,nz]={bombo:[92,46,.7,6,.12],piano:[105,72,.5,9,.1],chico:[330,285,.16,30,.16],rim:[1250,1100,.06,70,.5],tense:[70,40,.5,8,.2]}[k];return this.buf('d'+k,len,(d,sr)=>{let ph=0,lp=0;for(let i=0;i<d.length;i++){const t=i/sr;ph+=2*PI*(f1+(f0-f1)*Math.exp(-t*28))/sr;lp+=((Math.random()*2-1)-lp)*.3;d[i]=(Math.sin(ph)*Math.exp(-t*dk)+lp*nz*3*Math.exp(-t*60))*Math.min(1,(d.length-i)/300)}})}
+ play(b,t,v,pan=0,wet=.25){const a=this.ac,s=a.createBufferSource(),g=a.createGain(),p=a.createStereoPanner();s.buffer=b;g.gain.value=v;p.pan.value=pan;s.connect(g).connect(p).connect(this.bus);if(wet){const w=a.createGain();w.gain.value=wet;p.connect(w).connect(this.bus.wet)}s.start(t)}
+ flute(m,t,d,v){const a=this.ac,o=a.createOscillator(),h=a.createOscillator(),vib=a.createOscillator(),vg=a.createGain(),g=a.createGain(),hg=a.createGain(),w=a.createGain(),f=hz(m);o.type='triangle';o.frequency.value=f;h.frequency.value=f*2;hg.gain.value=.12;vib.frequency.value=4.8;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.007,t+Math.min(.5,d));vib.connect(vg);vg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v*.85,t+Math.max(.08,d-.12));g.gain.linearRampToValueAtTime(0,t+d+.06);w.gain.value=.6;o.connect(g);h.connect(hg).connect(g);g.connect(this.bus);g.connect(w).connect(this.bus.wet);
+  const n=a.createBufferSource(),bf=a.createBiquadFilter(),ng=a.createGain();n.buffer=this.buf('air',2,x=>{for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1});n.loop=true;bf.type='bandpass';bf.frequency.value=f*2;bf.Q.value=2;ng.gain.value=.1;n.connect(bf).connect(ng).connect(g);for(const x of[o,h,vib,n]){x.start(t);x.stop(t+d+.1)}}
+ pad(ms,t,d,v){const a=this.ac,g=a.createGain(),f=a.createBiquadFilter(),w=a.createGain();f.type='lowpass';f.frequency.value=720;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.4);g.gain.linearRampToValueAtTime(0,t+d*1.25);w.gain.value=.5;f.connect(g).connect(this.bus);g.connect(w).connect(this.bus.wet);for(const m of ms)for(const dt of[-6,6]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+d*1.3)}}
+ start(name,t=this.ac.currentTime+.12){this.stop();this.name=name;this.song=parseSong(SONGS[name]);this.n=0;this.next=t;const a=this.ac,b=a.createGain();b.gain.setValueAtTime(0,t);b.gain.linearRampToValueAtTime(this.song.vol,t+.8);b.connect(this.out);b.wet=a.createGain();b.connect2=0;b.wet.connect(this.rev);this.bus=b;b.wet.gain.setValueAtTime(this.song.vol,t)}
+ stop(fade=.9){if(!this.bus)return;const b=this.bus,t=this.ac.currentTime;for(const g of[b.gain,b.wet.gain]){g.cancelScheduledValues(t);g.setTargetAtTime(0,t,fade/3)}setTimeout(()=>{b.disconnect();b.wet.disconnect()},fade*1000+3500);this.bus=null;this.name=null}
+ tick(until: number,tense: boolean|number=0){if(!this.bus)return;while(this.next<until){this.stepAt(this.n++,this.next,tense);this.next+=this.song.step*(tense?.86:1)}}
+ stepAt(n,t,tense){const o=this.song,q=n%o.len,pass=Math.floor(n/o.len)%4,bar=q/o.spb|0,b=q%o.spb,c=o.bars[bar],on=k=>o.on[k]?.includes(pass),hum=()=>(Math.random()-.5)*.012,T=t+.008+hum(),S=o.step,acc=b===0?1:.8;
+  const x=o.bass[b];if(x!=='.')this.play(this.string(c[+x]-(c[+x]>=52?12:0)),T,.34*acc,-.12,.15);
+  const y=o.arp[b];if(y!=='.')this.play(this.string(c[+y]),T,(.2+Math.random()*.04)*acc,.18,.3);
+  const m=o.notes.get(q);if(m){if(on('gtr')){this.play(this.string(m[0]),T,.36,.08,.4);if(m[1]*S>.9)this.play(this.string(m[0]-12),T+.03,.12,.08,.3)}if(on('flute'))this.flute(m[0],t+.01,m[1]*S*.94,.11)}
+  if(b===0&&on('pad'))this.pad(c.slice(1,4),t,o.spb*S,.028);
+  if(on('drum'))for(const k in o.drum)if(o.drum[k][b]==='x')this.play(this.drumBuf(k),T,{bombo:.34,piano:.32,chico:.07,rim:.07}[k]*(b%4?.8:1)*(.9+Math.random()*.2),{chico:.35,rim:-.3}[k]||0,.2);
+  // alarm layer: driving drum and low strings under whatever is playing
+  if(tense){if(b%2===0)this.play(this.drumBuf('tense'),T,b%4?.22:.42,0,.1);this.play(this.drumBuf('rim'),T,.09,.3,.1);if(b%(o.spb===6?3:4)===0){this.pad([c[0],c[0]+12],t,S*2,.075);this.play(this.string(c[0]),T,.3,-.2,.1)}}}
+}

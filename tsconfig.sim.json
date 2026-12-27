@@ -1,0 +1,16 @@
+{
+  // Rules and data must run anywhere: no DOM, no Node, full strictness.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2024"],
+    "types": [],
+    "strict": true,
+    "noImplicitReturns": false,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src/sim", "src/data", "src/core/math.ts", "src/core/i18n.ts", "src/loop/resolution.ts", "src/pwa/update-policy.ts"]
+}

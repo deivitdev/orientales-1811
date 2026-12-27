@@ -1,0 +1,5 @@
+/* Self-hosted so that the game needs no other site and works offline. Latin subset, SIL Open Font License (see public/licenses). */
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"IM Fell Double Pica";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/im-fell-double-pica-latin-400-normal.woff2) format("woff2")}
