@@ -1,0 +1,36 @@
+/** The interface around the map during a mission. */
+import type { ItemId } from '../data/items';
+import { sound } from '../audio/state';
+import { $, small, touchy } from '../core/dom';
+import { locale, tr } from '../core/i18n';
+import { HIST } from '../data/history';
+import { ITEMS, SLOTS } from '../data/items';
+import { LV } from '../data/levels';
+import { AB, ABI, HERO } from '../data/skills';
+import { SHORT, SYSI, UI } from '../data/texts';
+import { figure } from '../render/figures';
+import { view } from '../render/state';
+import { cantUse, giveTo, itemName } from '../sim/inventory';
+import { planText } from '../sim/orders';
+import { facing } from '../sim/projection';
+import { blocked, rule, unit } from '../sim/rules';
+import { session, sim } from '../sim/state';
+import { ui } from './state';
+import { tutHtml, tutShown } from './tutorial';
+
+// on a phone or tablet the bag steps aside while a target is being chosen
+export const clearView=()=>!!session.mode&&(small()||touchy.matches);
+export function hud(){const heroes=sim.G.units.filter(u=>!u.npc),u=session.sel.length===1?unit(session.sel[0]):null,key=JSON.stringify([tutShown(),sim.G.dif,locale.lang,facing.turn,small(),ui.moreOpen,heroes.map(h=>[h.id,h.hp,h.low,h.in,h.plan]),session.planning,session.sel,session.mode,session.paused,view.conesAll,sound.mute,sound.music,view.highlight,sim.G.bossTied,sim.G.objs,u&&[u.ammo,u.carry,u.cd>0,u.inv,ui.invOpen,ui.invSel,ui.invOpen&&ui.invSel&&!!cantUse(u,ui.invSel),ui.invOpen&&giveTo(u).map(v=>v.id)]].concat(LV.indexOf(sim.L)),(k,v)=>k==='p'?undefined:v);if(key===ui.hudKey)return;ui.hudKey=key;
+ $('hud').className=ui.invOpen&&u&&!clearView()?'inv':'';{const e=$('aim');e.hidden=!clearView()||!u;e.innerHTML=e.hidden?'':`<b>${tr(ABI[session.mode].n)}</b><button data-i="cancel">${tr(['Cancel','Cancelar'])}</button>`}$('needle').style.transform=`rotate(${facing.turn*-90}deg)`;$('rot').setAttribute('aria-label',tr(['Turn the view','Girar la vista']));
+ $('gname').textContent=small()?tr(UI.goals)+' '+sim.L.objs.filter(o=>sim.G.objs[o.id].done).length+'/'+sim.L.objs.length:tr(sim.L.n);$('glist').innerHTML=sim.L.objs.map(o=>`<li class="${sim.G.objs[o.id].done?'ok':''}">${tr(o.n)}</li>`).join('')+`<li class="opt ${sim.G.bossTied?'ok':''}">${tr(['Optional: tie up ','Opcional: atá a '])}${HIST[sim.L.boss].n.replace(/ dos Santos Pedroso, «Maneco»/,' «Maneco»')}</li>`;
+ {const e=$('plan'),us=heroes.filter(h=>h.plan?.length);e.hidden=!session.planning&&!us.length;e.innerHTML=e.hidden?'':`<span>${us.length?'':tr(['Time is stopped. Choose a hero and give orders','El tiempo está detenido. Elegí un héroe y dale órdenes'])}</span>`+us.map(h=>`<button data-p="${h.id}">${HERO[h.k].n}<small>${h.plan.map(planText).join(', ')}</small></button>`).join('')+(us.length?`<button class="go" data-p="all">${tr(['Run together','Ejecutar juntos'])} <span class="kb">(Enter)</span></button><button data-p="clear">${tr(['Clear','Borrar'])}</button>`:'')+(session.planning?`<button data-p="exit">${tr(['Close','Cerrar'])}</button>`:'')}
+ $('sys').innerHTML=[['plan',['Plan','Planear'],session.planning],['pause',session.paused?UI.resume:UI.pause,session.paused],['hl',['Highlight','Resaltar'],view.highlight],['cones',UI.cones,view.conesAll],['save',UI.save],['load',UI.load],['music',['Music','Música'],sound.music],['sound',UI.sound,!sound.mute],['menu',UI.menu]]
+ .concat([['more',['More','Más'],ui.moreOpen]]).map(b=>`<button data-s="${b[0]}" class="${['plan','pause','hl','more'].includes(b[0])?'':'x'}" aria-label="${tr(b[1])}" ${b[2]===undefined?'':`aria-pressed="${b[2]}"`}><svg viewBox="0 0 24 24"><path d="${b[0]==='pause'&&session.paused?'M7 4l12 8-12 8z':SYSI[b[0]]}"/></svg><span>${tr(b[1])}</span></button>`).join('');$('sys').className=ui.moreOpen?'open':'';
+ $('team').innerHTML=heroes.map(h=>`<button data-u="${h.id}" aria-pressed="${session.sel.includes(h.id)}" aria-label="${HERO[h.k].n}, ${h.hp}/${rule().hp}"><canvas width="132" height="132"></canvas><i>${Array.from({length:rule().hp},(_,q)=>`<u class="${q<h.hp?'':'no'}"></u>`).join('')}</i></button>`).join('')+(heroes.length>1?`<button data-a="all" aria-label="${tr(UI.all)}" aria-pressed="${session.sel.length===heroes.length}"><svg viewBox="0 0 28 28"><path d="M9 10a3 3 0 1 0 .1 0M19 10a3 3 0 1 0 .1 0M3 24c0-6 11-6 11 0M14 24c0-6 11-6 11 0"/></svg></button>`:'');
+ $('team').querySelectorAll('canvas').forEach((e,q)=>{const c=e.getContext('2d'),g=c.createLinearGradient(0,0,0,132);g.addColorStop(0,'#d98a5e');g.addColorStop(1,'#6d4456');c.fillStyle=g;c.fillRect(0,0,132,132);c.translate(64,232);c.scale(4.9,4.9);figure(c,heroes[q].k,false,0,0,1)});
+ invHtml(u);const low=session.sel.some(i=>unit(i)?.low),bag=u?Object.values(u.inv).reduce((a,b)=>a+b,0):0;
+ const keepX=$('acts').scrollLeft,btn=(k,ic,name,hot,cnt,attr='')=>`<button data-a="${k}" ${attr}><svg viewBox="0 0 28 28"><path d="${ic}"/></svg>${cnt!=null&&cnt!==''?`<b class="cnt">${cnt}</b>`:''}<span class="lg">${tr(name)}${cnt!=null&&cnt!==''?' × '+cnt:''}<br><small>${hot}</small></span><span class="sm">${tr(SHORT[k==='low'&&low?'up':k]||name)}</span></button>`;
+ $('acts').innerHTML=(u?AB[u.k].map((k,i)=>{const b=blocked(u,k);return btn(k,ABI[k].ic,ABI[k].n,'QWE'[i],k in u.ammo?u.ammo[k]:null,`aria-pressed="${session.mode===k}" ${b?`disabled title="${tr(b)}"`:''}`)}).join('')+btn('loot',ABI.loot.ic,ABI.loot.n,'R',null,`aria-pressed="${session.mode==='loot'}" ${u.carry||u.in?'disabled':''}`):'')+btn('low',low?'M14 25V8M7 14l7-7 7 7':'M3 21h22M6 16h10a3 3 0 1 0 0-1',low?UI.up:UI.low,'C',null,`aria-pressed="${low}"`);
+ $('extra').innerHTML=(u?btn('inv','M6 11c0-2 2-3 8-3s8 1 8 3v13H6zM10 8c0-5 8-5 8 0M6 15h16M14 14v4',['Inventory','Inventario'],'I',bag||null,`aria-expanded="${ui.invOpen}"`):'');$('acts').scrollLeft=keepX;tutHtml()}
+function invHtml(u){const e=$('inv');e.hidden=!ui.invOpen||!u||clearView();if(e.hidden)return;const ks=Object.keys(u.inv);if(!ks.includes(ui.invSel))ui.invSel=ks[0]||null;const I=ui.invSel&&ITEMS[ui.invSel];
+ e.innerHTML=`<h2>${HERO[u.k].n}<button data-i="close">${tr(['Close','Cerrar'])}</button></h2><div id="slots">${Array.from({length:SLOTS},(_,q)=>{const k=ks[q];return k?`<button data-k="${k}" aria-pressed="${k===ui.invSel}" aria-label="${itemName(k as ItemId)}, ${u.inv[k]}"><svg viewBox="0 0 28 28" stroke="${ITEMS[k].c}"><path d="${ITEMS[k].ic}"/></svg><b>${u.inv[k]}</b></button>`:'<span></span>'}).join('')}</div>`+(I?`<p><b>${itemName(ui.invSel)}.</b> ${tr(I.d)}${!I.own&&cantUse(u,ui.invSel)?` <b>${tr(cantUse(u,ui.invSel))}.</b>`:I.own&&!giveTo(u).some(v=>v.k===I.own)?` <b>${tr(['Bring him or her close to hand it over.','Acercalo a ese compañero para dárselo.'])}</b>`:''}</p><div class="row">${I.own?'':`<button class="go" data-i="use" ${cantUse(u,ui.invSel)?'disabled':''}>${tr(ui.invSel==='coin'?['Throw','Tirar']:ui.invSel==='uniform'?['Put on','Ponerse']:['Use','Usar'])}</button>`}${ui.invSel==='charque'&&sim.G.dogs.length?`<button data-i="feed" ${u.in?'disabled':''}>${tr(['Throw to the dog','Tirar al perro'])}</button>`:''}${giveTo(u).map(v=>`<button data-g="${v.id}">${tr(['Give to ','Dar a '])+HERO[v.k].n}</button>`).join('')}<button data-i="drop">${tr(['Drop','Soltar'])}</button></div>`:`<p>${tr(['Empty. Search bags, crates and guards who are down.','Vacío. Registrá bolsas, cajones y guardias caídos.'])}</p>`)}

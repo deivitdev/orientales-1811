@@ -1,0 +1,39 @@
+{
+ "start": "9ede4ccddbfa",
+ "hashes": [
+  "78fbc5dcd776",
+  "a38ca9cf7e9c",
+  "304a1b797b46",
+  "c156a5a470e2",
+  "eedfc0565b3d",
+  "73073287e7e0",
+  "016577fd2b9c",
+  "c7c1a5bd8da7",
+  "e971bd1bdfb5"
+ ],
+ "trace": [],
+ "messages": [
+  "30 Los guardias se llaman entre ellos para revisar",
+  "55 Joaquín Gayón y Bustamante quedó atado",
+  "98 Los guardias se llaman entre ellos para revisar",
+  "117 ¡Alarma! Sin su jefe, nadie manda refuerzos",
+  "150 El chasque se suma al grupo",
+  "179 Un guardia liberó a su compañero",
+  "255 ¡La caballada está suelta! Los guardias corren al corral"
+ ],
+ "events": {
+  "thud": 1,
+  "spot": 3,
+  "bell": 1,
+  "ok": 2
+ },
+ "end": {
+  "t": 9,
+  "over": {
+   "win": true
+  },
+  "kills": 0,
+  "tied": 1,
+  "alarms": 1
+ }
+}

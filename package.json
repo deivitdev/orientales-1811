@@ -1,0 +1,27 @@
+{
+  "name": "orientales-1811",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A real-time stealth tactics game for the browser, set in the Banda Oriental in 1811.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "build:retire-pwa": "npm run typecheck && vite build --mode retire-pwa",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.sim.json && tsc -p tsconfig.json",
+    "rules:accept": "node tests/parity/accept.ts",
+    "original:record": "node tests/parity/record.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
